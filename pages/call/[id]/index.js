@@ -42,7 +42,6 @@ const Call = () => {
   const [audio, setAudio] = useState(true);
   const videoW = useRef(true);
   const toggleVideoState = () => setVideo(!video);
-  const incrementCounter = () => setCounterState(counterState + 1);
   const servers = {
     iceServers: [
       {
@@ -56,15 +55,16 @@ const Call = () => {
   };
   const router = useRouter();
   const { id } = router.query;
-  useEffect(async () => {
-    await faceapi.nets.ssdMobilenetv1.load("/weights");
-    await faceapi.loadFaceExpressionModel("/weights");
-    connection.current = new RTCPeerConnection(servers);
-    startMedia();
-    const callDoc = await firestore.collection("calls").doc(id).get();
-    callDataResponse = callDoc.data();
-    console.log(callDataResponse);
-    if (AuthUser.email == callDataResponse.data.host && router.query.v1 == 1) {
+  useEffect(() => {
+    const init = async () => {
+      await faceapi.nets.ssdMobilenetv1.load("/weights");
+      await faceapi.loadFaceExpressionModel("/weights");
+      connection.current = new RTCPeerConnection(servers);
+      startMedia();
+      const callDoc = await firestore.collection("calls").doc(id).get();
+      callDataResponse.current = callDoc.data();
+      console.log(callDataResponse.current);
+      if (AuthUser.email == callDataResponse.current.data.host && router.query.v1 == 1) {
       console.log("host");
       callButton();
       router.push(
@@ -78,7 +78,9 @@ const Call = () => {
         { shallow: true }
       );
     }
-  });
+    };
+    init();
+  }, [id]);
 
   const startMedia = async (options) => {
     options = options || null;
@@ -123,7 +125,7 @@ const Call = () => {
     console.log(videoW, video);
   };
   const toggleAudio = () => {
-    audio ? localStream.current.getAudioTracks()[0].stop() : console.log(media);
+    audio ? localStream.current.getAudioTracks()[0].stop() : console.log("audio unmuted");
     // setMedia((prevState) => {
     //   return { ...prevState, audio: !prevState.audio };
     // });
@@ -264,8 +266,8 @@ const Call = () => {
                   />
                 </div>
                 <h1 className={"text-gray-900 font-semibold px-4 text-lg"}>
-                  {callDataResponse.data?.title
-                    ? callDataResponse.data?.title
+                  {callDataResponse.current?.data?.title
+                    ? callDataResponse.current?.data?.title
                     : "Test call"}
                 </h1>
               </div>
