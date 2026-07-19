@@ -1,4 +1,3 @@
-// import "../styles/globals.css";
 import "tailwindcss/tailwind.css";
 import initAuth from "../services/initAuth";
 import Script from "next/script";
